@@ -1,0 +1,16 @@
+﻿version: 2
+
+models:
+  - name: stg_meter_readings
+    description: Standardized meter readings from the warehouse.
+    columns:
+      - name: reading_key
+        tests:
+          - unique
+          - not_null
+      - name: meter_id
+        tests:
+          - not_null
+      - name: consumption_kwh
+        tests:
+          - not_null

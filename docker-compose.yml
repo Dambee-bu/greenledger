@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: greenledger-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${DB_NAME:-greenledger}
+      POSTGRES_USER: ${DB_USER:-greenledger}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+
+    ports:
+      - "${DB_PORT:-5433}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U ${DB_USER:-greenledger} -d ${DB_NAME:-greenledger}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:

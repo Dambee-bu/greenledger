@@ -1,0 +1,9 @@
+﻿version: 2
+
+sources:
+  - name: warehouse
+    schema: warehouse
+    tables:
+      - name: fact_meter_reading
+      - name: dim_meter
+      - name: dim_date
