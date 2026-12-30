@@ -1,0 +1,19 @@
+﻿[
+  {
+    "agent_id": "AGT-001",
+    "submission_id": "SUB-1001",
+    "submitted_at": "2026-12-20T09:30:00Z",
+    "readings": [
+      {"meter_id": "MTR-001", "consumption_kwh": 15.2},
+      {"meter_id": "MTR-002", "consumption_kwh": 21.8}
+    ]
+  },
+  {
+    "agent_id": "AGT-002",
+    "submission_id": "SUB-1002",
+    "submitted_at": "2026-12-20T10:15:00Z",
+    "readings": [
+      {"meter_id": "MTR-003", "consumption_kwh": 17.6}
+    ]
+  }
+]
