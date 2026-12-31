@@ -8,9 +8,27 @@ models:
         tests:
           - unique
           - not_null
+
       - name: meter_id
         tests:
           - not_null
+
+      - name: region
+        tests:
+          - not_null
+
+      - name: calendar_date
+        tests:
+          - not_null
+
+      - name: reading_timestamp
+        tests:
+          - not_null
+
       - name: consumption_kwh
+        tests:
+          - not_null
+
+      - name: source_extraction_id
         tests:
           - not_null

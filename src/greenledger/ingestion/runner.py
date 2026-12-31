@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from sqlalchemy import create_engine
 
+from greenledger.cloud.s3 import S3Archive
 from greenledger.core.config import get_settings
 from greenledger.core.logging import configure_logging
 from greenledger.ingestion.extractors.field_agent_json import (
@@ -23,6 +24,16 @@ logger = logging.getLogger(__name__)
 
 def run_ingestion():
     settings = get_settings()
+    s3_archive = None
+
+    if settings.s3_enabled:
+        if not settings.s3_bucket_name.strip():
+            raise ValueError("S3 is enabled but S3_BUCKET_NAME is empty")
+
+        s3_archive = S3Archive(
+            bucket_name=settings.s3_bucket_name,
+            region_name=settings.s3_region,
+        )
     engine = create_engine(settings.database_url)
     audit = IngestionAuditLogger(engine)
     bronze_writer = BronzeWriter()
@@ -91,6 +102,19 @@ def run_ingestion():
                 if valid_records:
                     result.records = valid_records
                     bronze_path = bronze_writer.write(result)
+                    if s3_archive:
+                        object_key = (
+                            f"{settings.s3_prefix.strip('/')}/"
+                            f"{extractor.source_name}/"
+                            f"{bronze_path.name}"
+                        )
+
+                        s3_uri = s3_archive.upload_file(
+                            bronze_path,
+                            object_key,
+                        )
+
+                        logger.info("Bronze file archived to %s", s3_uri)
 
                     if extractor.source_name == "smart_meter_csv":
                         silver_result = silver_pipeline.transform_meters(

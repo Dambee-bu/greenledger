@@ -1,6 +1,7 @@
 ﻿from uuid import UUID
 
-from sqlalchemy import Engine, text
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
 
 
 class IngestionAuditLogger:
@@ -53,3 +54,4 @@ class IngestionAuditLogger:
                 """),
                 {"error": error[:4000], "id": extraction_id},
             )
+

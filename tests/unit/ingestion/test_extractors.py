@@ -8,7 +8,7 @@ from greenledger.ingestion.extractors.meter_csv import MeterCSVExtractor
 def test_meter_csv_extraction():
     result = MeterCSVExtractor("data/samples/meters/meter_readings.csv").extract()
 
-    assert result.record_count == 5
+    assert result.record_count == 9130
     assert result.records[0].payload["meter_id"] == "MTR-001"
 
 

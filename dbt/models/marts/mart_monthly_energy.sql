@@ -1,4 +1,4 @@
-﻿SELECT
+SELECT
     region,
     DATE_TRUNC('month', calendar_date)::DATE AS consumption_month,
     SUM(consumption_kwh) AS total_consumption_kwh,

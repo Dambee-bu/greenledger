@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: mart_monthly_energy
+    description: Monthly energy consumption aggregated by region.
+    columns:
+      - name: region
+        tests:
+          - not_null
+
+      - name: consumption_month
+        tests:
+          - not_null
+
+      - name: total_consumption_kwh
+        tests:
+          - not_null
+
+      - name: total_readings
+        tests:
+          - not_null
+
+      - name: active_meters
+        tests:
+          - not_null

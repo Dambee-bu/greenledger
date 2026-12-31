@@ -1,4 +1,4 @@
-﻿SELECT
+SELECT
     f.reading_key,
     m.meter_id,
     m.region,

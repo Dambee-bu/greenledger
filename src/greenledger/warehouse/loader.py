@@ -2,7 +2,8 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Engine, text
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
 
 
 class WarehouseLoader:
@@ -141,13 +142,29 @@ class WarehouseLoader:
                             },
                         ).scalar_one()
 
+                    elif current and current["region"] == region:
+                        # Reuse the current dimension version when the region is unchanged.
+                        meter_key = current["meter_key"]
+
+                    elif current and timestamp == current["valid_from"]:
+                        # Correct the region when a change occurs at the version's start.
+                        connection.execute(
+                            text("""
+                                UPDATE warehouse.dim_meter
+                                SET region = :region
+                                WHERE meter_key = :meter_key
+                            """),
+                            {"region": region, "meter_key": current["meter_key"]},
+                        )
+                        meter_key = current["meter_key"]
+
                     elif current:
-                        # Close the old version and create a new current version.
+                        # Region changed: close the previous version and create a new one.
                         connection.execute(
                             text("""
                                 UPDATE warehouse.dim_meter
                                 SET valid_to = :timestamp,
-                                    is_current = FALSE
+                                is_current = FALSE
                                 WHERE meter_key = :meter_key
                             """),
                             {
@@ -159,7 +176,7 @@ class WarehouseLoader:
                         meter_key = connection.execute(
                             text("""
                                 INSERT INTO warehouse.dim_meter (
-                                    meter_id, region, valid_from, is_current
+                                meter_id, region, valid_from, is_current
                                 )
                                 VALUES (
                                     :meter_id, :region, :timestamp, TRUE
@@ -216,5 +233,6 @@ class WarehouseLoader:
                 inserted += max(result.rowcount, 0)
 
         return inserted
+
 
 
